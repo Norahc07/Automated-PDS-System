@@ -6,6 +6,7 @@ import type { TicketStatus } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const preferredRegion = "sin1";
 
 type Context = { params: Promise<{ id: string }> };
 
