@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+data/db.json
+data/cache
+.env.local
+*.log
+*.tsbuildinfo

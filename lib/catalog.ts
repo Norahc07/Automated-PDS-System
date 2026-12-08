@@ -1,0 +1,65 @@
+export const SCHOOLS = [
+  "Manuel S. Enverga University Foundation",
+  "Southern Luzon State University",
+  "Polytechnic University of the Philippines",
+  "University of the Philippines",
+  "University of the Philippines Los Baños",
+  "Philippine Normal University",
+  "Technological University of the Philippines",
+  "Pamantasan ng Lungsod ng Maynila",
+  "University of Santo Tomas",
+  "De La Salle University",
+  "Ateneo de Manila University",
+  "Far Eastern University",
+  "University of the East",
+  "Mapua University",
+  "Adamson University",
+  "Centro Escolar University",
+  "Mindanao State University",
+  "University of San Carlos",
+  "Silliman University",
+  "Batangas State University",
+  "Quezon National High School",
+  "Lucena City National High School",
+];
+
+export const AGENCIES = [
+  "Civil Service Commission",
+  "Department of Education",
+  "Department of Health",
+  "Department of Public Works and Highways",
+  "Department of Social Welfare and Development",
+  "Department of the Interior and Local Government",
+  "Department of Labor and Employment",
+  "Department of Finance",
+  "Bureau of Internal Revenue",
+  "Commission on Higher Education",
+  "Technical Education and Skills Development Authority",
+  "Professional Regulation Commission",
+  "Commission on Audit",
+  "Department of Environment and Natural Resources",
+  "Department of Agriculture",
+  "Department of Transportation",
+  "Philippine Statistics Authority",
+  "Land Transportation Office",
+  "Local Government Unit",
+  "City Government of Lucena",
+  "Provincial Government of Quezon",
+];
+
+export const APPOINTMENTS = [
+  "PERMANENT",
+  "TEMPORARY",
+  "CASUAL",
+  "CONTRACTUAL",
+  "COTERMINOUS",
+  "CONTRACT OF SERVICE",
+  "JOB ORDER",
+  "ELECTIVE",
+  "PROVISIONAL",
+  "PRIVATE",
+];
+
+export const LD_TYPES = ["MANAGERIAL", "SUPERVISORY", "TECHNICAL", "FOUNDATION", "OTHER"];
+
+export const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "N/A"];

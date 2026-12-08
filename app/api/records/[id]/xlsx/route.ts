@@ -1,0 +1,19 @@
+import { isStaffRequest } from "@/lib/auth";
+import { fileResponse, renderRecord } from "@/lib/files";
+import { errorResponse } from "@/lib/http";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(request: Request, context: Context) {
+  try {
+    if (!(await isStaffRequest())) return NextResponse.json({ error: "Staff authentication is required." }, { status: 401 });
+    const { id } = await context.params;
+    return fileResponse(await renderRecord(id, "xlsx"), new URL(request.url).searchParams.get("download") !== "0");
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

@@ -1,0 +1,88 @@
+export const QUESTION_FIELDS = [
+  {
+    key: "q34a",
+    code: "34.a",
+    group: "Are you related by consanguinity or affinity to the appointing or recommending authority, or to the chief of bureau or office or to the person who has immediate supervision over you in the Office, Bureau or Department where you will be appointed?",
+    text: "a. Within the third degree?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q34b",
+    code: "34.b",
+    group: "",
+    text: "b. Within the fourth degree (for Local Government Unit - Career Employees)?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q35a",
+    code: "35.a",
+    group: "",
+    text: "a. Have you ever been found guilty of any administrative offense?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q35b",
+    code: "35.b",
+    group: "",
+    text: "b. Have you been criminally charged before any court?",
+    yesPrompt: "If yes, give details. The sheet also asks for the date filed and the status of the case. Write Don't know when a detail is unknown.",
+  },
+  {
+    key: "q36",
+    code: "36",
+    group: "",
+    text: "Have you ever been convicted of any crime or violation of any law, decree, ordinance or regulation by any court or tribunal?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q37",
+    code: "37",
+    group: "",
+    text: "Have you ever been separated from the service in any of the following modes: resignation, retirement, dropped from the rolls, dismissal, termination, end of term, finished contract or phased out (abolition) in the public or private sector?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q38a",
+    code: "38.a",
+    group: "",
+    text: "a. Have you ever been a candidate in a national or local election held within the last year (except Barangay election)?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q38b",
+    code: "38.b",
+    group: "",
+    text: "b. Have you resigned from the government service during the three (3)-month period before the last election to promote/actively campaign for a national or local candidate?",
+    yesPrompt: "If yes, give details.",
+  },
+  {
+    key: "q39",
+    code: "39",
+    group: "",
+    text: "Have you acquired the status of an immigrant or permanent resident of another country?",
+    yesPrompt: "If yes, give the country.",
+  },
+  {
+    key: "q40a",
+    code: "40.a",
+    group: "Pursuant to: (a) Indigenous People's Act (RA 8371); (b) Magna Carta for Disabled Persons (RA 7277, as amended); and (c) Expanded Solo Parents Welfare Act (RA 11861), please answer the following items:",
+    text: "a. Are you a member of any indigenous group?",
+    yesPrompt: "If yes, please specify.",
+  },
+  {
+    key: "q40b",
+    code: "40.b",
+    group: "",
+    text: "b. Are you a person with disability?",
+    yesPrompt: "If yes, please specify the ID no.",
+  },
+  {
+    key: "q40c",
+    code: "40.c",
+    group: "",
+    text: "c. Are you a solo parent?",
+    yesPrompt: "If yes, please specify the ID no.",
+  },
+] as const;
+
+export type QuestionKey = (typeof QUESTION_FIELDS)[number]["key"];
