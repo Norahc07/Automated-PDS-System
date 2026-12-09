@@ -52,8 +52,6 @@ function workStarted(row: WorkEntry) {
     row.monthlySalary,
     row.salaryGrade,
     row.appointmentStatus,
-    row.supervisor,
-    row.duties,
   ]) || row.govtService !== "";
 }
 
@@ -168,8 +166,8 @@ function validateReadyInner(data: PdsData, ctx: z.RefinementCtx) {
       }
       if (!row.position.trim()) push(ctx, `${label}: position title is required.`);
       if (!row.office.trim()) push(ctx, `${label}: department, agency, or company is required.`);
-      const money = row.monthlySalary.replace(/,/g, "").trim();
-      if (money && money.toUpperCase() !== "N/A" && !/^\d+(\.\d{1,2})?$/.test(money)) {
+      const money = row.monthlySalary.replace(/[₱,\s]/g, "").replace(/^php/i, "").trim();
+      if (money && money.toUpperCase() !== "N/A" && money.toUpperCase() !== "NA" && !/^\d+(\.\d{1,2})?$/.test(money)) {
         push(ctx, `${label}: monthly salary should be a number or N/A.`);
       }
       const grade = canonicalGrade(row.salaryGrade);

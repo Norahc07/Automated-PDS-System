@@ -3,7 +3,7 @@
 import { AGENCIES, APPOINTMENTS, LD_TYPES } from "@/lib/catalog";
 import { addCurrentPosition, canonicalGrade, canonicalSalary, emptyEligibility, emptyLearning, emptyVoluntary, emptyWork, setEligibilityNa, setLearningNa, setVoluntaryNa, setWorkNa } from "@/lib/defaults";
 import { warningMessage } from "@/lib/warnings";
-import { NaToggle, SectionCard, SelectField, TextField, AreaField, secondaryButton } from "@/components/form/controls";
+import { NaToggle, SectionCard, SelectField, TextField, secondaryButton } from "@/components/form/controls";
 import { sortPds } from "@/lib/sort";
 import { C10_VOLUNTARY_CAPACITY, C2_ELIGIBILITY_CAPACITY, C2_WORK_CAPACITY, C3_LEARNING_CAPACITY, C3_VOLUNTARY_CAPACITY, C5_LEARNING_CAPACITY, C6_WORK_CAPACITY, C9_ELIGIBILITY_CAPACITY, ELIGIBILITY_CAPACITY, LEARNING_CAPACITY, VOLUNTARY_CAPACITY, WORK_CAPACITY, printableEligibility, printableLearning, printableVoluntary, printableWork } from "@/lib/sheets";
 import type { SectionProps } from "@/components/form/identity";
@@ -12,6 +12,8 @@ function removeOrBlank<T>(rows: T[], index: number, blank: T) {
   const next = rows.filter((_, item) => item !== index);
   return next.length ? next : [blank];
 }
+
+const workColumn = "md:col-span-3 [&>span:first-child]:flex [&>span:first-child]:min-h-10 [&>span:first-child]:items-end";
 
 function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -126,33 +128,23 @@ export function WorkSection({ data, patch, updateMode, sheet = "all" }: SectionP
               <h3 className="text-sm font-semibold text-[#0c2340]">{(() => { const place = ordered.findIndex((item) => item.index === index); if (place >= C2_WORK_CAPACITY) return `C6 row ${place - C2_WORK_CAPACITY + 1}`; if (place >= 0) return `Work row ${place + 1}`; return "New work row"; })()}</h3>
               <button type="button" className="text-sm text-slate-500" onClick={() => patch((draft) => void (draft.workExperience = removeOrBlank(draft.workExperience, index, emptyWork())))}>Remove</button>
             </div>
-            <div className="grid gap-3 md:grid-cols-4">
-              <TextField disabled={data.workNa} label="Inclusive dates — from (dd/mm/yyyy)" type="date" uppercase={false} value={data.workNa ? "N/A" : row.from} onChange={(value) => patch((draft) => void (draft.workExperience[index].from = value))} />
+            <div className="grid items-start gap-x-3 gap-y-4 md:grid-cols-12">
+              <TextField className="md:col-span-5" disabled={data.workNa} label="Inclusive dates — from" type="date" uppercase={false} value={data.workNa ? "N/A" : row.from} onChange={(value) => patch((draft) => void (draft.workExperience[index].from = value))} />
               {row.to === "PRESENT" || data.workNa ? (
-                <TextField disabled label="Inclusive dates — to (dd/mm/yyyy)" value={data.workNa ? "N/A" : "PRESENT"} onChange={() => undefined} />
+                <TextField className="md:col-span-5" disabled label="Inclusive dates — to" value={data.workNa ? "N/A" : "PRESENT"} onChange={() => undefined} />
               ) : (
-                <TextField label="Inclusive dates — to (dd/mm/yyyy)" type="date" uppercase={false} highlight={updateMode && !row.to} value={row.to} onChange={(value) => patch((draft) => void (draft.workExperience[index].to = value))} hint={updateMode && !row.to ? "Enter the end date of the previous job." : undefined} />
+                <TextField className="md:col-span-5" label="Inclusive dates — to" type="date" uppercase={false} highlight={updateMode && !row.to} value={row.to} onChange={(value) => patch((draft) => void (draft.workExperience[index].to = value))} hint={updateMode && !row.to ? "Enter the end date of the previous job." : undefined} />
               )}
-              <label className="mt-6 flex items-center gap-2 text-sm">
+              <label className="flex h-10 items-center gap-2 text-sm text-slate-700 md:col-span-2 md:mt-5">
                 <input type="checkbox" disabled={data.workNa} checked={row.to === "PRESENT"} onChange={(event) => patch((draft) => { draft.workExperience[index].to = event.target.checked ? "PRESENT" : ""; draft.workExperience = sortPds(draft).workExperience; })} />
                 Present
               </label>
-              <div className="md:col-span-4">
-                <TextField disabled={data.workNa} label="Position title (write in full / do not abbreviate)" value={row.position} onChange={(value) => patch((draft) => void (draft.workExperience[index].position = value))} />
-              </div>
-              <div className="md:col-span-4">
-                <TextField disabled={data.workNa} list="agencies" label="Department / agency / office / company (write in full / do not abbreviate)" value={row.office} onChange={(value) => patch((draft) => void (draft.workExperience[index].office = value))} />
-              </div>
-              <TextField disabled={data.workNa} label="Monthly salary" placeholder="10000 or N/A" uppercase={false} value={row.monthlySalary} transform={canonicalSalary} onChange={(value) => patch((draft) => void (draft.workExperience[index].monthlySalary = value))} hint="Prints as ₱10,000.00. Use N/A when there is no salary." />
-              <TextField disabled={data.workNa} label="Salary / job / pay grade and step (format 00-0)" placeholder="11-1 or N/A" value={row.salaryGrade} transform={canonicalGrade} onChange={(value) => patch((draft) => void (draft.workExperience[index].salaryGrade = value))} hint="Format 00-0, such as 11-1. Use N/A for private-sector work." />
-              <TextField disabled={data.workNa} list="appointments" label="Status of appointment" placeholder="Contract of service" value={row.appointmentStatus} onChange={(value) => patch((draft) => void (draft.workExperience[index].appointmentStatus = value))} />
-              <SelectField disabled={data.workNa} label="Gov't service (Y/N)" value={row.govtService} onChange={(value) => patch((draft) => void (draft.workExperience[index].govtService = value as "Y" | "N" | ""))} options={[{ value: "", label: "Select" }, { value: "Y", label: "Y" }, { value: "N", label: "N" }]} />
-              <div className="md:col-span-2">
-                <TextField disabled={data.workNa} label="Immediate supervisor" value={row.supervisor} onChange={(value) => patch((draft) => void (draft.workExperience[index].supervisor = value))} />
-              </div>
-              <div className="md:col-span-4">
-                <AreaField disabled={data.workNa} label="Accomplished duties and responsibilities" hint="Used on the Work Experience Sheet." value={row.duties} onChange={(value) => patch((draft) => void (draft.workExperience[index].duties = value))} />
-              </div>
+              <TextField className="md:col-span-12" disabled={data.workNa} label="Position title (write in full / do not abbreviate)" value={row.position} onChange={(value) => patch((draft) => void (draft.workExperience[index].position = value))} />
+              <TextField className="md:col-span-12" disabled={data.workNa} list="agencies" label="Department / agency / office / company (write in full / do not abbreviate)" value={row.office} onChange={(value) => patch((draft) => void (draft.workExperience[index].office = value))} />
+              <TextField className={workColumn} disabled={data.workNa} label="Monthly salary" placeholder="10000 or N/A" uppercase={false} value={row.monthlySalary} transform={canonicalSalary} onChange={(value) => patch((draft) => void (draft.workExperience[index].monthlySalary = value))} hint="Prints as ₱10,000.00. Use N/A when there is no salary." />
+              <TextField className={workColumn} disabled={data.workNa} label="Salary / job / pay grade and step" placeholder="11-1 or N/A" value={row.salaryGrade} transform={canonicalGrade} onChange={(value) => patch((draft) => void (draft.workExperience[index].salaryGrade = value))} hint="Format 00-0, such as 11-1. Use N/A for private-sector work." />
+              <TextField className={workColumn} disabled={data.workNa} list="appointments" label="Status of appointment" placeholder="Contract of service" value={row.appointmentStatus} onChange={(value) => patch((draft) => void (draft.workExperience[index].appointmentStatus = value))} />
+              <SelectField className={workColumn} disabled={data.workNa} label="Gov't service (Y/N)" value={row.govtService} onChange={(value) => patch((draft) => void (draft.workExperience[index].govtService = value as "Y" | "N" | ""))} options={[{ value: "", label: "Select" }, { value: "Y", label: "Y" }, { value: "N", label: "N" }]} />
             </div>
           </div>
         ))}

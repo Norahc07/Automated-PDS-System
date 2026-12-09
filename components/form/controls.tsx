@@ -37,6 +37,7 @@ export function TextField({
   disabled,
   uppercase = true,
   transform,
+  className,
 }: {
   label: string;
   value: string;
@@ -50,12 +51,13 @@ export function TextField({
   disabled?: boolean;
   uppercase?: boolean;
   transform?: (value: string) => string;
+  className?: string;
 }) {
   const inputType = shownType(type);
   const inputValue = shownValue(type, value, disabled);
   const commit = (raw: string) => (type === "date" ? storeDay(raw) : raw);
   return (
-    <label className="block min-w-0">
+    <label className={`block min-w-0 ${className || ""}`}>
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</span>
       <input
         disabled={disabled}
@@ -89,6 +91,7 @@ export function SelectField({
   hint,
   disabled,
   placeholder,
+  className,
 }: {
   label: string;
   value: string;
@@ -98,9 +101,10 @@ export function SelectField({
   hint?: string;
   disabled?: boolean;
   placeholder?: string;
+  className?: string;
 }) {
   return (
-    <label className="block min-w-0">
+    <label className={`block min-w-0 ${className || ""}`}>
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</span>
       {disabled ? (
         <input disabled value="N/A" className={fieldClass(undefined, highlight, true)} />
