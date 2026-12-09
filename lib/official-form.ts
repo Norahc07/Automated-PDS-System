@@ -68,7 +68,7 @@ export async function renderOfficialForm(model: PrintModel, cacheKey: string) {
 }
 
 async function renderOfficialFormNow(model: PrintModel, cacheKey: string) {
-  const dir = path.join(process.cwd(), "data", "cache", "forms");
+  const dir = path.join(os.tmpdir(), "pds-forms");
   fs.mkdirSync(dir, { recursive: true });
   const safeKey = cacheKey.replace(/[^A-Za-z0-9._-]+/g, "_");
   const pdfPath = path.join(dir, `${safeKey}.pdf`);
@@ -80,7 +80,7 @@ async function renderOfficialFormNow(model: PrintModel, cacheKey: string) {
   }
 
   const template = path.join(process.cwd(), TEMPLATE_NAME);
-  if (!fs.existsSync(template)) throw new Error("The official CS Form No. 212 workbook is missing from the project folder.");
+  if (!fs.existsSync(template)) throw new HttpError(500, "The official CS Form No. 212 workbook is missing from the project folder.");
   const copy = path.join(os.tmpdir(), `pds-template-${process.pid}-${Date.now()}.xlsx`);
   fs.copyFileSync(template, copy);
 
@@ -326,13 +326,18 @@ async function renderOfficialFormNow(model: PrintModel, cacheKey: string) {
   for (const [sheet, addr] of signatureNotes) cells.push({ sheet, addr, clear: true });
 
   if (process.platform !== "win32") {
-    const templateBytes = fs.readFileSync(path.join(process.cwd(), TEMPLATE_NAME));
-    const xlsx = await fillOfficialWorkbook(templateBytes, {
-      cells,
-      hide: SHEETS.filter((name) => !used.has(name)),
-      country: personal.citizenship === "DUAL" && personal.dualCountry !== "N/A" ? personal.dualCountry : "",
-    });
-    return { pdf: Buffer.alloc(0), xlsx, pageCount: 0 };
+    fs.rmSync(copy, { force: true });
+    try {
+      const xlsx = await fillOfficialWorkbook(fs.readFileSync(template), {
+        cells,
+        hide: SHEETS.filter((name) => !used.has(name)),
+        country: personal.citizenship === "DUAL" && personal.dualCountry !== "N/A" ? personal.dualCountry : "",
+      });
+      return { pdf: Buffer.alloc(0), xlsx, pageCount: 0 };
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(500, error instanceof Error ? error.message : "The official workbook could not be saved.");
+    }
   }
 
   let photo = "";
