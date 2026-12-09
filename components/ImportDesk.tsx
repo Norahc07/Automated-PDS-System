@@ -56,6 +56,7 @@ export function ImportDesk() {
       setError(payload.error || "The previous PDS could not be opened.");
       return;
     }
+    sessionStorage.setItem(`pds-bundle-${payload.ticket.id}`, JSON.stringify(payload));
     router.push(`/staff/assisted?ticket=${payload.ticket.id}`);
   }
 
@@ -75,6 +76,7 @@ export function ImportDesk() {
       setError(payload.error || "The workbook could not be read.");
       return;
     }
+    sessionStorage.setItem(`pds-bundle-${payload.ticket.id}`, JSON.stringify(payload));
     router.push(`/staff/assisted?ticket=${payload.ticket.id}`);
   }
 

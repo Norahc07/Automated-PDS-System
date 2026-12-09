@@ -4,8 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { PDFDocument } from "pdf-lib";
+import { HttpError } from "@/lib/http";
 import { NOTHING_FOLLOWS, isNothingFollows } from "@/lib/markers";
 import type { PrintModel } from "@/lib/print-model";
+import { fillOfficialWorkbook } from "@/lib/xlsx-fill";
 
 const execFileAsync = promisify(execFile);
 
@@ -323,6 +325,16 @@ async function renderOfficialFormNow(model: PrintModel, cacheKey: string) {
   ];
   for (const [sheet, addr] of signatureNotes) cells.push({ sheet, addr, clear: true });
 
+  if (process.platform !== "win32") {
+    const templateBytes = fs.readFileSync(path.join(process.cwd(), TEMPLATE_NAME));
+    const xlsx = await fillOfficialWorkbook(templateBytes, {
+      cells,
+      hide: SHEETS.filter((name) => !used.has(name)),
+      country: personal.citizenship === "DUAL" && personal.dualCountry !== "N/A" ? personal.dualCountry : "",
+    });
+    return { pdf: Buffer.alloc(0), xlsx, pageCount: 0 };
+  }
+
   let photo = "";
   if (model.photoDataUrl?.startsWith("data:image/")) {
     const match = model.photoDataUrl.match(/^data:image\/(png|jpeg|jpg);base64,(.+)$/);
@@ -352,7 +364,7 @@ async function renderOfficialFormNow(model: PrintModel, cacheKey: string) {
   } catch (error) {
     const failure = error as { stderr?: string; stdout?: string; message?: string };
     const detail = [failure.stderr, failure.stdout, failure.message].map((part) => part?.trim()).filter(Boolean).join("\n");
-    throw new Error(detail || "Excel could not print the official PDS.");
+    throw new HttpError(500, detail || "Excel could not print the official PDS.");
   } finally {
     fs.rmSync(payloadPath, { force: true });
     fs.rmSync(copy, { force: true });

@@ -30,6 +30,7 @@ export function PrintDesk({ ticketId, recordId }: { ticketId?: string; recordId?
   const [pageCount, setPageCount] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [previewError, setPreviewError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState<SaveKind | "">("");
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -61,7 +62,7 @@ export function PrintDesk({ ticketId, recordId }: { ticketId?: string; recordId?
       const pdf = await fetch(`/api/records/${next.record.id}/pdf`, { cache: "no-store" });
       if (!pdf.ok) {
         const failure = await pdf.json().catch(() => ({ error: "The PDF could not be built." }));
-        if (!cancel) setMessage(failure.error || "The PDF could not be built.");
+        if (!cancel) setPreviewError(failure.error || "The PDF could not be built.");
         return;
       }
       const blob = await pdf.blob();
@@ -160,7 +161,7 @@ export function PrintDesk({ ticketId, recordId }: { ticketId?: string; recordId?
     }
   }
 
-  if (message) return <p className="text-sm text-slate-700">{message}</p>;
+  if (message && !loaded) return <p className="text-sm text-slate-700">{message}</p>;
   if (!loaded) return <p className="text-sm text-slate-600">Opening the saved PDS…</p>;
 
   const id = loaded.record.id;
@@ -177,6 +178,20 @@ export function PrintDesk({ ticketId, recordId }: { ticketId?: string; recordId?
           {missing.length > 12 ? <p className="mt-1">{missing.length - 12} more.</p> : null}
         </div>
         {ticketId ? <Link className={primaryButton} href={`/staff/assisted?ticket=${ticketId}`}>Back to the form</Link> : null}
+      </div>
+    );
+  }
+
+  if (!preview && previewError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <h1 className="font-serif text-3xl text-[#0c2340]">Save the official workbook</h1>
+        <p className="text-sm leading-6 text-slate-700">{previewError}</p>
+        <p className="text-sm leading-6 text-slate-600">{loaded.ticket?.ticketNumber || loaded.client?.referenceCode || "PDS"} · {loaded.client ? `${loaded.client.surname}, ${loaded.client.firstName}` : "Draft"} · version {loaded.record.version}</p>
+        <button type="button" className={primaryButton} disabled={saving !== ""} onClick={() => void saveFile("xlsx")}>{saving === "xlsx" ? "Saving workbook…" : "Save Excel workbook"}</button>
+        {notice ? <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">{notice}</p> : null}
+        {errors.length ? <ul className="list-disc rounded-md bg-red-50 px-5 py-2 text-sm text-red-800">{errors.slice(0, 6).map((error) => <li key={error}>{error}</li>)}</ul> : null}
+        {ticketId ? <Link className={secondaryButton} href={`/staff/assisted?ticket=${ticketId}`}>Edit answers</Link> : null}
       </div>
     );
   }

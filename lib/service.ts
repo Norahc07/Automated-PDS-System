@@ -98,6 +98,20 @@ export function getTicket(id: string) {
   });
 }
 
+export function ensureBundle(snapshot: unknown, staff: boolean) {
+  return mutate((db) => {
+    if (!staff) throw new HttpError(403, "Staff authentication is required.");
+    const body = snapshot as { ticket?: QueueTicket; client?: Client | null; record?: PdsRecord | null };
+    if (!body?.ticket?.id || !body.ticket.ticketNumber) throw new HttpError(400, "The saved PDS is missing.");
+    if (body.client?.id && !db.clients.some((item) => item.id === body.client?.id)) db.clients.push(body.client);
+    if (body.record?.id && !db.records.some((item) => item.id === body.record?.id)) db.records.push(body.record);
+    if (!db.tickets.some((item) => item.id === body.ticket?.id)) db.tickets.push(body.ticket);
+    const ticket = db.tickets.find((item) => item.id === body.ticket?.id);
+    if (!ticket) throw new HttpError(404, "Ticket not found.");
+    return bundle(db, ticket);
+  });
+}
+
 export function listTickets() {
   return read((db) =>
     [...db.tickets]

@@ -50,11 +50,41 @@ export function TicketWorkspace({ ticketId, variant }: { ticketId: string; varia
     let cancel = false;
     (async () => {
       const response = await fetch(`/api/tickets/${ticketId}`, { cache: "no-store" });
+      const body = (await response.json()) as Bundle & { error?: string };
       if (!response.ok) {
-        if (!cancel) setLoadError("This ticket could not be opened.");
+        const saved = sessionStorage.getItem(`pds-bundle-${ticketId}`);
+        if (saved) {
+          let restored: Bundle;
+          try {
+            restored = JSON.parse(saved) as Bundle;
+          } catch {
+            if (!cancel) setLoadError(body.error || "This ticket could not be opened.");
+            return;
+          }
+          const repaired = await fetch(`/api/tickets/${ticketId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "ensure", bundle: restored }),
+          });
+          const repairedBody = (await repaired.json()) as Bundle & { error?: string };
+          if (!cancel && repaired.ok) {
+            sessionStorage.setItem(`pds-bundle-${ticketId}`, JSON.stringify(repairedBody));
+            setBundle(repairedBody);
+            setData(coercePds(repairedBody.record?.data || emptyPds()));
+            setReady(true);
+            return;
+          }
+          if (!cancel) {
+            setBundle(restored);
+            setData(coercePds(restored.record?.data || emptyPds()));
+            setReady(true);
+          }
+          return;
+        }
+        if (!cancel) setLoadError(body.error || "This ticket could not be opened.");
         return;
       }
-      const body = (await response.json()) as Bundle;
+      sessionStorage.setItem(`pds-bundle-${ticketId}`, JSON.stringify(body));
       const raw = localStorage.getItem(storageKey(ticketId));
       let local: { data?: unknown; updatedAt?: string } | null = null;
       if (raw) {

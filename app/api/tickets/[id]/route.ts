@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isStaffRequest } from "@/lib/auth";
 import { errorResponse } from "@/lib/http";
-import { discardTicket, getTicket, saveDraft, setTicketStatus, submitTicket } from "@/lib/service";
+import { discardTicket, ensureBundle, getTicket, saveDraft, setTicketStatus, submitTicket } from "@/lib/service";
 import type { TicketStatus } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -32,8 +32,9 @@ export async function PUT(request: Request, context: Context) {
 export async function POST(request: Request, context: Context) {
   try {
     const { id } = await context.params;
-    const body = (await request.json()) as { action?: string; status?: TicketStatus };
+    const body = (await request.json()) as { action?: string; status?: TicketStatus; bundle?: unknown };
     const staff = await isStaffRequest();
+    if (body.action === "ensure") return NextResponse.json(await ensureBundle(body.bundle, staff));
     if (body.action === "submit") return NextResponse.json(await submitTicket(id));
     if (body.action === "discard") return NextResponse.json(await discardTicket(id, staff));
     if (body.action === "status") {

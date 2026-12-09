@@ -23,6 +23,9 @@ export async function renderRecord(id: string, kind: "pdf" | "wes" | "xlsx") {
     };
   }
   const official = await renderOfficialForm(model, `${id}-${found.record.updatedAt}-long-0`);
+  if (kind === "pdf" && official.pdf.byteLength < 1000) {
+    throw new HttpError(503, "This hosted counter cannot run Excel, so the official PDF preview is unavailable here. Save the Excel workbook instead. It is the official CS Form No. 212 file, and opening it in Excel prints the same pages.");
+  }
   if (kind === "xlsx") {
     return {
       bytes: official.xlsx,
